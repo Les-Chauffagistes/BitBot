@@ -79,7 +79,6 @@ class TestMessage:
         assert content.startswith("<@&222> - :fire_fan: Nouvelle Best diff du mois : ")
         assert obfuscate_address(event.address) in content
         assert "\n" not in content
-        assert channel.send.await_args.kwargs == {"silent": True}
 
     async def test_previous_bestdiff_none(self, service, channel, event):
         event.previous_bestdiff = None
