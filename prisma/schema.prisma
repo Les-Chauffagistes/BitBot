@@ -1,0 +1,15 @@
+generator client {
+  provider             = "prisma-client-py"
+  recursive_type_depth = -1
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Une seule ligne (id = "best_diff") : date du dernier envoi, utilisée comme verrou d'envoi.
+model best_diff_message {
+  id      String   @id @default("best_diff")
+  sent_at DateTime
+}

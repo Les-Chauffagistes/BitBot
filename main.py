@@ -1,16 +1,15 @@
-import asyncio
 import signal
-from init import client, routes, app, web
+from init import client, app, web
 import bot.events.on_ready
 import bot.events.on_interaction
-import server.handlers
 from settings import settings
 from chauff_cmn.logging import logger as log
+from server.setup import setup_server
 
 
 async def main():
     log.info("Starting web server...")
-    app.add_routes(routes)
+    setup_server(app, client, settings)
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, '0.0.0.0', settings.port)
