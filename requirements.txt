@@ -4,5 +4,7 @@ asyncio
 coverage
 pytest
 pytest-asyncio
-chauff-cmn==0.4.25
+chauff-cmn==0.4.30
 pydantic-settings
+prisma
+pydantic
