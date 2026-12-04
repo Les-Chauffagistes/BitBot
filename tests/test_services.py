@@ -52,6 +52,7 @@ def client(channel):
 def service(db, client, monkeypatch):
     monkeypatch.setattr(settings, "best_diff_channel_id", 111)
     monkeypatch.setattr(settings, "chauffagistes_role_id", 222)
+    monkeypatch.setattr(settings, "fire_fan_emoji", ":fire_fan:")
     return Service(db = db, client = client)
 
 
