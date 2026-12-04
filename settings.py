@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     token: str
-    port: int = 8085
+    server_port: int = 8085
     environment: Literal["development", "production"] = "development"
     bitcoin_api_url: str
     api_key: str

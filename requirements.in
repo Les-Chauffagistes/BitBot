@@ -1,0 +1,10 @@
+discord.py
+aiohttp
+chauff-cmn==0.4.31
+pydantic
+pydantic-settings
+python-dotenv
+prisma
+coverage
+pytest
+pytest-asyncio
