@@ -87,7 +87,7 @@ class Service:
             await channel.send(
                 f"<@&{self.config.role_id}> - {self.config.fire_fan_emoji} Nouvelle Best diff du mois : "
                 f"{from_number_to_string(event.bestdiff)} par {obfuscate_address(event.address)} "
-                f"(précédent: {from_number_to_string(event.previsious_bestdiff or 0)})",
+                f"(précédent: {from_number_to_string(event.previous_bestdiff or 0)})",
                 silent = True
             )
         except HTTPException as e:

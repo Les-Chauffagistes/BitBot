@@ -82,7 +82,7 @@ class TestMessage:
         assert channel.send.await_args.kwargs == {"silent": True}
 
     async def test_previous_bestdiff_none(self, service, channel, event):
-        event.previsious_bestdiff = None
+        event.previous_bestdiff = None
 
         await service.best_share(event)
 
