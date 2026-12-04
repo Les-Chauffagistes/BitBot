@@ -17,5 +17,4 @@ client = Client(intents = intents)
 tree = app_commands.CommandTree(client)
 
 app = web.Application(middlewares = (request_logging_middleware,))
-routes = web.RouteTableDef()
 interaction_handler = InteractionHandler()

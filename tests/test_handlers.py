@@ -5,8 +5,7 @@ from aiohttp import web
 from discord import HTTPException
 from aiohttp.test_utils import TestClient, TestServer
 
-import server.handlers as handlers
-from settings import settings
+from server.handlers import create_routes
 
 API_KEY = "secret"
 
@@ -24,15 +23,22 @@ def service():
 
 
 @pytest.fixture
-async def http(service, monkeypatch):
-    # setup_handlers enregistre sur le RouteTableDef global : on en injecte un neuf par test.
-    monkeypatch.setattr(handlers, "routes", web.RouteTableDef())
-    monkeypatch.setattr(settings, "api_key", API_KEY)
-    handlers.setup_handlers(service)
+def discord_client():
+    client = MagicMock()
+    client.is_ready.return_value = True
+    client.user = MagicMock()
+    return client
 
+
+async def make_http(service, discord_client, api_key):
     app = web.Application()
-    app.add_routes(handlers.routes)
-    async with TestClient(TestServer(app)) as client:
+    app.add_routes(create_routes(service, discord_client, api_key))
+    return TestClient(TestServer(app))
+
+
+@pytest.fixture
+async def http(service, discord_client):
+    async with await make_http(service, discord_client, API_KEY) as client:
         yield client
 
 
@@ -75,10 +81,9 @@ async def test_best_diff_invalid_payload(http, service, payload):
     service.best_share.assert_not_awaited()
 
 
-async def test_best_diff_no_api_key_configured_accepts_any(http, service, payload, monkeypatch):
-    monkeypatch.setattr(settings, "api_key", "")
-
-    resp = await http.post("/best-diff", json = payload)
+async def test_best_diff_no_api_key_configured_accepts_any(service, discord_client, payload):
+    async with await make_http(service, discord_client, "") as http:
+        resp = await http.post("/best-diff", json = payload)
 
     assert resp.status == 200
 
@@ -105,10 +110,16 @@ async def test_best_diff_discord_error_returns_502(http, service, payload):
     assert resp.status == 502
 
 
-async def test_health(http, monkeypatch):
-    monkeypatch.setattr(handlers.client, "is_ready", lambda: False)
-
+async def test_health_ready(http):
     resp = await http.get("/health")
 
     assert resp.status == 200
+    assert await resp.json() == {"status": True}
+
+
+async def test_health_not_ready(http, discord_client):
+    discord_client.is_ready.return_value = False
+
+    resp = await http.get("/health")
+
     assert await resp.json() == {"status": False}

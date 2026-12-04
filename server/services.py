@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from chauff_cmn.logging import logger
@@ -6,8 +7,6 @@ from chauff_cmn.utils import from_number_to_string, obfuscate_address
 from discord import Client, HTTPException, TextChannel
 from prisma import Prisma
 from prisma.errors import UniqueViolationError
-
-from settings import settings
 
 SLOT_ID = "best_diff"
 COOLDOWN = timedelta(hours = 1)
@@ -19,10 +18,18 @@ def _utcnow() -> datetime:
     return now.replace(microsecond = now.microsecond // 1000 * 1000)
 
 
+@dataclass(frozen = True)
+class BestDiffConfig:
+    channel_id: int
+    role_id: int
+    fire_fan_emoji: str
+
+
 class Service:
-    def __init__(self, db: Prisma, client: Client):
+    def __init__(self, db: Prisma, client: Client, config: BestDiffConfig):
         self.db = db
         self.client = client
+        self.config = config
 
     async def _claim(self, now: datetime) -> tuple[bool, datetime | None]:
         """Réserve le créneau d'envoi en base, de façon atomique.
@@ -66,7 +73,7 @@ class Service:
             logger.error(f"Error releasing best diff slot: {e}")
 
     async def best_share(self, event: BestShareEvent):
-        channel = self.client.get_channel(settings.best_diff_channel_id)
+        channel = self.client.get_channel(self.config.channel_id)
         if not isinstance(channel, TextChannel):
             logger.error("Channel not found")
             return
@@ -78,7 +85,7 @@ class Service:
 
         try:
             await channel.send(
-                f"<@&{settings.chauffagistes_role_id}> - {settings.fire_fan_emoji} Nouvelle Best diff du mois : "
+                f"<@&{self.config.role_id}> - {self.config.fire_fan_emoji} Nouvelle Best diff du mois : "
                 f"{from_number_to_string(event.bestdiff)} par {obfuscate_address(event.address)} "
                 f"(précédent: {from_number_to_string(event.previsious_bestdiff or 0)})",
                 silent = True

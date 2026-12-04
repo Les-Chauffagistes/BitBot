@@ -1,16 +1,3 @@
-import os
-
-# Valeurs factices pour que `settings = Settings()` puisse s'instancier en CI (sans .env).
-for key, value in {
-    "TOKEN": "test-token",
-    "BITCOIN_API_URL": "http://bitcoin.test",
-    "SUPPORT_CATEGORY_ID": "1",
-    "API_KEY": "test-api-key",
-    "BEST_DIFF_CHANNEL_ID": "111",
-    "CHAUFFAGISTES_ROLE_ID": "222",
-}.items():
-    os.environ.setdefault(key, value)
-
 import pytest
 from chauff_cmn.models import BestShareEvent
 

@@ -8,8 +8,7 @@ from chauff_cmn.utils import obfuscate_address
 from prisma.errors import UniqueViolationError
 
 import server.services as services
-from server.services import SLOT_ID, Service
-from settings import settings
+from server.services import SLOT_ID, BestDiffConfig, Service
 
 NOW = datetime(2026, 12, 4, 12, 0, 0, 123000, tzinfo = timezone.utc)
 
@@ -49,11 +48,9 @@ def client(channel):
 
 
 @pytest.fixture
-def service(db, client, monkeypatch):
-    monkeypatch.setattr(settings, "best_diff_channel_id", 111)
-    monkeypatch.setattr(settings, "chauffagistes_role_id", 222)
-    monkeypatch.setattr(settings, "fire_fan_emoji", ":fire_fan:")
-    return Service(db = db, client = client)
+def service(db, client):
+    config = BestDiffConfig(channel_id = 111, role_id = 222, fire_fan_emoji = ":fire_fan:")
+    return Service(db = db, client = client, config = config)
 
 
 def http_error():
